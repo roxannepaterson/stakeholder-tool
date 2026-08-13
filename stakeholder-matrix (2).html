@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stakeholder Influence Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2A32;
+    --ink-soft:#4A5A63;
+    --paper:#F6F4EE;
+    --panel:#FFFFFF;
+    --line:#DAD5C8;
+    --promoter:#5F8768;
+    --promoter-soft:#E4EDE3;
+    --neutral-soft:#EFEBE0;
+    --detractor:#B0563F;
+    --detractor-soft:#F3E2DC;
+    --gold:#B9922F;
+    --shadow: 0 2px 10px rgba(30,42,50,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:16px;
+    margin-bottom:6px;
+    flex-wrap:wrap;
+  }
+  .title-block{flex:1; min-width:220px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 6px;
+  }
+  .proj-name{
+    font-family:'Newsreader', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:32px;
+    border:none;
+    background:transparent;
+    color:var(--ink);
+    width:100%;
+    padding:2px 0;
+    outline:none;
+    border-bottom:1px solid transparent;
+  }
+  .proj-name:hover, .proj-name:focus{border-bottom:1px solid var(--line);}
+  .proj-sub{margin:2px 0 0; color:var(--ink-soft); font-size:13px;}
+
+  .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  select{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:var(--panel);
+    color:var(--ink);
+  }
+  button{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    border-radius:7px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:9px 14px;
+    transition:opacity .15s;
+  }
+  button:hover{opacity:0.85;}
+  button.secondary{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  button.danger{
+    background:transparent;
+    color:var(--detractor);
+    border:1px solid var(--detractor);
+  }
+  button.small{padding:5px 10px; font-size:12px;}
+
+  .toolrow{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:22px 0 10px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .legend{
+    display:flex;
+    gap:16px;
+    font-size:12px;
+    color:var(--ink-soft);
+    flex-wrap:wrap;
+  }
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%; display:inline-block;}
+
+  .board-shell{
+    display:flex;
+    gap:10px;
+  }
+  .gauge{
+    width:34px;
+    flex-shrink:0;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    padding-top:34px;
+    padding-bottom:0;
+  }
+  .gauge-bar{
+    flex:1;
+    border-radius:6px;
+    background:linear-gradient(to bottom, var(--promoter) 0%, var(--promoter) 46%, var(--neutral-soft) 50%, var(--detractor) 54%, var(--detractor) 100%);
+    position:relative;
+  }
+  .gauge-label{
+    position:absolute;
+    left:38px;
+    font-size:10px;
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.04em;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    transform:translateY(-50%);
+  }
+
+  .board{
+    flex:1;
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .col-headers{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    border-bottom:1px solid var(--line);
+  }
+  .col-headers div{
+    padding:12px 8px;
+    text-align:center;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    color:var(--ink-soft);
+    border-right:1px solid var(--line);
+  }
+  .col-headers div:last-child{border-right:none;}
+
+  .grid-body{
+    position:relative;
+    height:460px;
+  }
+  .band{
+    position:absolute;
+    left:0; right:0;
+  }
+  .band-promoter{ top:0; height:46%; background:var(--promoter-soft); }
+  .band-neutral{ top:46%; height:8%; background:var(--neutral-soft); }
+  .band-detractor{ top:54%; height:46%; background:var(--detractor-soft); }
+
+  .col-divider{
+    position:absolute;
+    top:0; bottom:0;
+    width:0;
+    border-left:1px solid var(--line);
+  }
+
+  .chip{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:grab;
+    user-select:none;
+    touch-action:none;
+    z-index:2;
+  }
+  .chip.dragging{cursor:grabbing; z-index:50;}
+  .avatar{
+    width:42px; height:42px;
+    border-radius:50%;
+    background:var(--ink);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:14px;
+    border:2px solid var(--panel);
+    box-shadow:0 2px 6px rgba(0,0,0,0.18);
+  }
+  .chip-label{
+    margin-top:4px;
+    font-size:11px;
+    font-weight:600;
+    background:var(--panel);
+    padding:2px 6px;
+    border-radius:5px;
+    border:1px solid var(--line);
+    white-space:nowrap;
+    max-width:120px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .empty-hint{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    color:var(--ink-soft);
+    font-size:13px;
+    text-align:center;
+    pointer-events:none;
+    max-width:280px;
+  }
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(30,42,50,0.35);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--panel);
+    border-radius:12px;
+    padding:24px;
+    width:340px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.2);
+  }
+  .modal h3{
+    margin:0 0 14px;
+    font-family:'Newsreader', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:22px;
+  }
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    padding:8px 9px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13px;
+    color:var(--ink);
+    background:#fff;
+  }
+  .field textarea{resize:vertical; min-height:50px;}
+  .modal-actions{
+    display:flex;
+    justify-content:space-between;
+    margin-top:18px;
+    gap:8px;
+  }
+  .score-readout{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+  .footer-note{
+    margin-top:16px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  @media (max-width:640px){
+    .board-shell{flex-direction:column;}
+    .gauge{flex-direction:row; width:auto; padding-top:0; padding-left:0; height:24px;}
+    .gauge-bar{background:linear-gradient(to right, var(--promoter) 0%, var(--promoter) 46%, var(--neutral-soft) 50%, var(--detractor) 54%, var(--detractor) 100%); flex:none; width:100%; height:16px;}
+    .gauge-label{display:none;}
+    .grid-body{height:520px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="title-block">
+      <p class="eyebrow">Stakeholder &amp; influence map</p>
+      <input class="proj-name" id="projName" value="Untitled project" />
+      <p class="proj-sub">Drag each contact to reflect their role and how they lean on this project.</p>
+    </div>
+    <div class="controls">
+      <select id="projSelect"></select>
+      <button class="secondary small" id="newProjBtn">+ New project</button>
+    </div>
+  </div>
+
+  <div class="toolrow">
+    <div class="legend">
+      <span><span class="dot" style="background:var(--promoter)"></span>Promoter</span>
+      <span><span class="dot" style="background:#C9C2B4"></span>Neutral</span>
+      <span><span class="dot" style="background:var(--detractor)"></span>Detractor</span>
+    </div>
+    <button id="addBtn">+ Add stakeholder</button>
+  </div>
+
+  <div class="board-shell">
+    <div class="gauge">
+      <div class="gauge-bar" id="gaugeBar"></div>
+    </div>
+    <div class="board">
+      <div class="col-headers">
+        <div>External Influencer</div>
+        <div>Internal Influencer</div>
+        <div>Decision Maker</div>
+      </div>
+      <div class="grid-body" id="gridBody">
+        <div class="band band-promoter"></div>
+        <div class="band band-neutral"></div>
+        <div class="band band-detractor"></div>
+        <div class="col-divider" style="left:33.333%;"></div>
+        <div class="col-divider" style="left:66.666%;"></div>
+        <div class="empty-hint" id="emptyHint">No stakeholders yet — add one to place it on the board.</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note" id="footerNote">Saved automatically for this project on this device.</p>
+  <p class="footer-note" id="errorBanner" style="display:none; color:var(--detractor); font-weight:600; margin-top:6px;"></p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Add stakeholder</h3>
+    <div class="field">
+      <label>Name</label>
+      <input id="fName" type="text" placeholder="e.g. Jamie Cole" />
+    </div>
+    <div class="field">
+      <label>Role / title</label>
+      <input id="fRole" type="text" placeholder="e.g. Head of Facilities" />
+    </div>
+    <div class="field">
+      <label>Influence type</label>
+      <select id="fCol">
+        <option value="0">External Influencer</option>
+        <option value="1">Internal Influencer</option>
+        <option value="2">Decision Maker</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Sentiment toward the project (0 = detractor, 10 = promoter)</label>
+      <input id="fScore" type="range" min="0" max="10" step="0.5" value="5" />
+      <div class="score-readout" id="scoreReadout">5.0 — Neutral</div>
+    </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="fNotes" placeholder="Context, concerns, what would move them..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="danger small" id="deleteBtn" style="display:none;">Delete</button>
+      <div style="flex:1"></div>
+      <button class="secondary small" id="cancelBtn">Cancel</button>
+      <button class="small" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(async function(){
+  // --- Firebase setup: this is the shared database all team members read/write to ---
+  const firebaseConfig = {
+    apiKey: "AIzaSyCAfe2rpI8oBEytDVXHK7sxwSmtafbiUVk",
+    authDomain: "bd-tools-73705.firebaseapp.com",
+    databaseURL: "https://bd-tools-73705-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "bd-tools-73705",
+    storageBucket: "bd-tools-73705.firebasestorage.app",
+    messagingSenderId: "69658106175",
+    appId: "1:69658106175:web:c9e59018b394e17c8edb8a"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const footerNote = document.getElementById('footerNote');
+  const errorBanner = document.getElementById('errorBanner');
+  function setStatus(text){ if (footerNote) footerNote.textContent = text; }
+  function showError(text){
+    if (errorBanner){ errorBanner.textContent = text; errorBanner.style.display = 'block'; }
+  }
+  window.addEventListener('error', (e)=>{
+    showError('Page error: ' + (e.message || 'unknown error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', (e)=>{
+    showError('Connection error: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+  });
+
+  setStatus('Connecting…');
+
+  await new Promise((resolve)=>{
+    firebase.auth().onAuthStateChanged((user)=>{
+      if (user){ resolve(); }
+      else {
+        firebase.auth().signInAnonymously().catch((e)=>{
+          setStatus('Could not connect.');
+          showError('Sign-in failed: ' + e.code + ' — ' + e.message);
+          resolve(); // don't block the page forever; board still renders, just won't save
+        });
+      }
+    });
+  });
+
+  const gridBody = document.getElementById('gridBody');
+  const emptyHint = document.getElementById('emptyHint');
+  const overlay = document.getElementById('overlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const fName = document.getElementById('fName');
+  const fRole = document.getElementById('fRole');
+  const fCol = document.getElementById('fCol');
+  const fScore = document.getElementById('fScore');
+  const fNotes = document.getElementById('fNotes');
+  const scoreReadout = document.getElementById('scoreReadout');
+  const deleteBtn = document.getElementById('deleteBtn');
+  const projName = document.getElementById('projName');
+  const projSelect = document.getElementById('projSelect');
+
+  let projects = [];       // [{id, name}]
+  let currentProjectId = null;
+  let stakeholders = [];    // [{id, name, role, notes, col(0-2), score(0-10), pos: {colFrac(0-1 within col), score}}]
+  let editingId = null;
+
+  const uid = () => 's_' + Math.random().toString(36).slice(2,10);
+
+  function scoreLabel(v){
+    if (v >= 6.5) return 'Promoter';
+    if (v <= 3.5) return 'Detractor';
+    return 'Neutral';
+  }
+
+  function initials(name){
+    return name.trim().split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase() || '?';
+  }
+
+  // --- Shared data layer: everything below reads/writes Firebase directly, and
+  // listens live so changes made by any teammate appear for everyone automatically. ---
+
+  const projectsRef = db.ref('projects');
+  let stakeholdersRef = null;   // set per current project, reattached on switch
+  let suppressNextChipRender = false; // avoids a redundant re-render right after our own write
+
+  function projectsObjectToArray(obj){
+    if (!obj) return [];
+    return Object.keys(obj).map(id => ({ id, name: obj[id].name || 'Untitled project' }));
+  }
+
+  function stakeholdersObjectToArray(obj){
+    if (!obj) return [];
+    return Object.keys(obj).map(id => Object.assign({ id }, obj[id]));
+  }
+
+  function attachProjectsListener(){
+    projectsRef.on('value', (snapshot)=>{
+      const arr = projectsObjectToArray(snapshot.val());
+      projects = arr.length ? arr : projects;
+      if (!projects.find(p=>p.id===currentProjectId) && projects.length){
+        currentProjectId = projects[0].id;
+      }
+      renderProjectSelect();
+      const cur = projects.find(p=>p.id===currentProjectId);
+      if (cur && document.activeElement !== projName){
+        projName.value = cur.name;
+      }
+    });
+  }
+
+  function attachStakeholdersListener(projectId){
+    if (stakeholdersRef) stakeholdersRef.off();
+    stakeholdersRef = db.ref('stakeholders/' + projectId);
+    stakeholdersRef.on('value', (snapshot)=>{
+      stakeholders = stakeholdersObjectToArray(snapshot.val());
+      renderChips();
+    });
+  }
+
+  async function ensureAtLeastOneProject(){
+    try{
+      const snap = await projectsRef.get();
+      const arr = projectsObjectToArray(snap.val());
+      if (!arr.length){
+        const id = uid();
+        await projectsRef.child(id).set({ name: 'Untitled project' });
+        currentProjectId = id;
+      } else {
+        currentProjectId = arr[0].id;
+      }
+    }catch(e){
+      showError('Could not load projects: ' + e.code + ' — ' + e.message);
+    }
+  }
+
+  function renderProjectSelect(){
+    projSelect.innerHTML = '';
+    projects.forEach(p=>{
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      if (p.id === currentProjectId) opt.selected = true;
+      projSelect.appendChild(opt);
+    });
+  }
+
+  async function saveStakeholder(s){
+    try{
+      await db.ref('stakeholders/' + currentProjectId + '/' + s.id).set({
+        name: s.name, role: s.role || '', notes: s.notes || '',
+        col: s.col, colFrac: s.colFrac, score: s.score
+      });
+    }catch(e){
+      showError('Save failed: ' + e.code + ' — ' + e.message);
+    }
+  }
+
+  async function deleteStakeholder(id){
+    try{
+      await db.ref('stakeholders/' + currentProjectId + '/' + id).remove();
+    }catch(e){
+      showError('Delete failed: ' + e.code + ' — ' + e.message);
+    }
+  }
+
+  async function saveProjectName(){
+    const name = projName.value.trim() || 'Untitled project';
+    await db.ref('projects/' + currentProjectId + '/name').set(name);
+  }
+
+  function renderChips(){
+    gridBody.querySelectorAll('.chip').forEach(el=>el.remove());
+    emptyHint.style.display = stakeholders.length ? 'none' : 'block';
+    stakeholders.forEach(s=>{
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.dataset.id = s.id;
+      const leftPct = (s.col * (100/3)) + (s.colFrac * (100/3));
+      const topPct = 100 - (s.score * 10); // score 0(bottom) -> 10(top)
+      chip.style.left = leftPct + '%';
+      chip.style.top = topPct + '%';
+      chip.innerHTML = `<div class="avatar">${initials(s.name)}</div><div class="chip-label">${escapeHtml(s.name)}</div>`;
+      attachDrag(chip, s);
+      chip.addEventListener('click', (e)=>{
+        if (chip.classList.contains('dragging')) return;
+        openEdit(s.id);
+      });
+      gridBody.appendChild(chip);
+    });
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function attachDrag(chip, s){
+    let dragging = false;
+    let moved = false;
+    chip.addEventListener('pointerdown', (e)=>{
+      e.preventDefault();
+      dragging = true; moved = false;
+      chip.classList.add('dragging');
+      chip.setPointerCapture(e.pointerId);
+    });
+    chip.addEventListener('pointermove', (e)=>{
+      if (!dragging) return;
+      moved = true;
+      const rect = gridBody.getBoundingClientRect();
+      let x = (e.clientX - rect.left) / rect.width;
+      let y = (e.clientY - rect.top) / rect.height;
+      x = Math.min(0.998, Math.max(0.002, x));
+      y = Math.min(1, Math.max(0, y));
+      const col = Math.min(2, Math.floor(x * 3));
+      const colFrac = (x * 3) - col;
+      const score = Math.round((1 - y) * 10 * 2) / 2; // snap to .5
+      s.col = col; s.colFrac = colFrac; s.score = Math.min(10, Math.max(0, score));
+      chip.style.left = (s.col * (100/3) + s.colFrac * (100/3)) + '%';
+      chip.style.top = (100 - s.score*10) + '%';
+    });
+    chip.addEventListener('pointerup', async (e)=>{
+      dragging = false;
+      chip.classList.remove('dragging');
+      if (moved){ await saveStakeholder(s); }
+    });
+  }
+
+  function openAdd(){
+    editingId = null;
+    modalTitle.textContent = 'Add stakeholder';
+    fName.value = ''; fRole.value=''; fCol.value='0'; fScore.value='5'; fNotes.value='';
+    updateScoreReadout();
+    deleteBtn.style.display = 'none';
+    overlay.classList.add('open');
+    fName.focus();
+  }
+
+  function openEdit(id){
+    const s = stakeholders.find(x=>x.id===id);
+    if (!s) return;
+    editingId = id;
+    modalTitle.textContent = 'Edit stakeholder';
+    fName.value = s.name; fRole.value = s.role||''; fCol.value = String(s.col); fScore.value = String(s.score); fNotes.value = s.notes||'';
+    updateScoreReadout();
+    deleteBtn.style.display = 'inline-block';
+    overlay.classList.add('open');
+  }
+
+  function closeModal(){
+    overlay.classList.remove('open');
+  }
+
+  function updateScoreReadout(){
+    const v = parseFloat(fScore.value);
+    scoreReadout.textContent = v.toFixed(1) + ' — ' + scoreLabel(v);
+  }
+
+  document.getElementById('addBtn').addEventListener('click', openAdd);
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e)=>{ if (e.target === overlay) closeModal(); });
+  fScore.addEventListener('input', updateScoreReadout);
+
+  document.getElementById('saveBtn').addEventListener('click', async ()=>{
+    const name = fName.value.trim();
+    if (!name){ fName.focus(); return; }
+    let s;
+    if (editingId){
+      s = stakeholders.find(x=>x.id===editingId);
+      s = Object.assign({}, s, {
+        name, role: fRole.value.trim(), notes: fNotes.value.trim(),
+        col: parseInt(fCol.value,10), score: parseFloat(fScore.value),
+        colFrac: (s && s.colFrac !== undefined) ? s.colFrac : 0.5
+      });
+    } else {
+      s = {
+        id: uid(),
+        name,
+        role: fRole.value.trim(),
+        notes: fNotes.value.trim(),
+        col: parseInt(fCol.value,10),
+        colFrac: 0.5,
+        score: parseFloat(fScore.value)
+      };
+    }
+    await saveStakeholder(s);
+    closeModal();
+  });
+
+  deleteBtn.addEventListener('click', async ()=>{
+    await deleteStakeholder(editingId);
+    closeModal();
+  });
+
+  projName.addEventListener('change', saveProjectName);
+  projName.addEventListener('blur', saveProjectName);
+
+  projSelect.addEventListener('change', async ()=>{
+    currentProjectId = projSelect.value;
+    const p = projects.find(p=>p.id===currentProjectId);
+    projName.value = p ? p.name : '';
+    attachStakeholdersListener(currentProjectId);
+  });
+
+  document.getElementById('newProjBtn').addEventListener('click', async ()=>{
+    const id = uid();
+    const name = 'New project';
+    await projectsRef.child(id).set({ name });
+    currentProjectId = id;
+    projName.value = name;
+    attachStakeholdersListener(currentProjectId);
+  });
+
+  // init
+  await ensureAtLeastOneProject();
+  attachProjectsListener();
+  attachStakeholdersListener(currentProjectId);
+  setStatus('Live — synced with your team.');
+})();
+</script>
+</body>
+</html>
