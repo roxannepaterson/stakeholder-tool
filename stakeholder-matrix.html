@@ -125,26 +125,29 @@
     gap:10px;
   }
   .gauge{
-    width:34px;
+    width:56px;
     flex-shrink:0;
     display:flex;
     flex-direction:column;
+    align-items:flex-start;
     position:relative;
     padding-top:34px;
     padding-bottom:0;
   }
   .gauge-bar{
     flex:1;
+    width:14px;
     border-radius:6px;
     background:linear-gradient(to bottom, var(--promoter) 0%, var(--promoter) 46%, var(--neutral-soft) 50%, var(--detractor) 54%, var(--detractor) 100%);
     position:relative;
   }
   .gauge-label{
     position:absolute;
-    left:38px;
-    font-size:10px;
+    left:22px;
+    font-size:10.5px;
+    font-weight:600;
     font-family:'IBM Plex Mono', monospace;
-    letter-spacing:0.04em;
+    letter-spacing:0.02em;
     color:var(--ink-soft);
     white-space:nowrap;
     transform:translateY(-50%);
@@ -221,17 +224,30 @@
   }
   .chip-label{
     margin-top:4px;
-    font-size:11px;
-    font-weight:600;
     background:var(--panel);
-    padding:2px 6px;
+    padding:3px 7px;
     border-radius:5px;
     border:1px solid var(--line);
     white-space:nowrap;
-    max-width:120px;
+    max-width:150px;
     overflow:hidden;
     text-overflow:ellipsis;
     box-shadow:0 1px 3px rgba(0,0,0,0.08);
+    text-align:center;
+  }
+  .chip-name{
+    font-size:11px;
+    font-weight:600;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .chip-role{
+    font-size:9.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-top:1px;
   }
 
   .empty-hint{
@@ -315,6 +331,46 @@
     .gauge-label{display:none;}
     .grid-body{height:520px;}
   }
+  .key-table{
+    margin-top:22px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    padding:18px 20px;
+  }
+  .key-table h2{
+    font-family:'Newsreader', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:17px;
+    margin:0 0 4px;
+  }
+  .key-table p.key-sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+  }
+  .key-table table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+  }
+  .key-table th, .key-table td{
+    text-align:left;
+    padding:7px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .key-table th{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--ink-soft);
+  }
+  .key-score{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+  }
 </style>
 </head>
 <body>
@@ -343,7 +399,19 @@
 
   <div class="board-shell">
     <div class="gauge">
-      <div class="gauge-bar" id="gaugeBar"></div>
+      <div class="gauge-bar" id="gaugeBar">
+        <span class="gauge-label" style="top:0%;">10</span>
+        <span class="gauge-label" style="top:10%;">9</span>
+        <span class="gauge-label" style="top:20%;">8</span>
+        <span class="gauge-label" style="top:30%;">7</span>
+        <span class="gauge-label" style="top:40%;">6</span>
+        <span class="gauge-label" style="top:50%;">5</span>
+        <span class="gauge-label" style="top:60%;">4</span>
+        <span class="gauge-label" style="top:70%;">3</span>
+        <span class="gauge-label" style="top:80%;">2</span>
+        <span class="gauge-label" style="top:90%;">1</span>
+        <span class="gauge-label" style="top:100%;">0</span>
+      </div>
     </div>
     <div class="board">
       <div class="col-headers">
@@ -360,6 +428,25 @@
         <div class="empty-hint" id="emptyHint">No stakeholders yet — add one to place it on the board.</div>
       </div>
     </div>
+  </div>
+
+  <div class="key-table">
+    <h2>What the numbers mean</h2>
+    <p class="key-sub">The vertical score reflects how likely this contact is to support Anchorpoint versus block or slow the project down.</p>
+    <table>
+      <thead>
+        <tr><th>Score</th><th>What it means</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="key-score">10</td><td>Fully bought in — actively keen to work with Anchorpoint, likely to advocate internally on our behalf.</td></tr>
+        <tr><td class="key-score">8–9</td><td>Strong engagement — positive, responsive, and easy to reach when needed.</td></tr>
+        <tr><td class="key-score">6–7</td><td>Generally positive — some engagement, but not yet a firm advocate.</td></tr>
+        <tr><td class="key-score">5</td><td>Neutral — limited interaction so far, position not yet clear either way.</td></tr>
+        <tr><td class="key-score">3–4</td><td>Potential blocker — some resistance or concerns raised, could get in the way if not managed.</td></tr>
+        <tr><td class="key-score">1–2</td><td>Likely blocker — clear resistance, a real risk of holding up or derailing the project.</td></tr>
+        <tr><td class="key-score">0</td><td>Actively disengaged or opposed — no meaningful interaction, or pushing against us.</td></tr>
+      </tbody>
+    </table>
   </div>
 
   <p class="footer-note" id="footerNote">Saved automatically for this project on this device.</p>
@@ -583,7 +670,7 @@
       const topPct = 100 - (s.score * 10); // score 0(bottom) -> 10(top)
       chip.style.left = leftPct + '%';
       chip.style.top = topPct + '%';
-      chip.innerHTML = `<div class="avatar">${initials(s.name)}</div><div class="chip-label">${escapeHtml(s.name)}</div>`;
+      chip.innerHTML = `<div class="avatar">${initials(s.name)}</div><div class="chip-label"><div class="chip-name">${escapeHtml(s.name)}</div>${s.role ? '<div class="chip-role">' + escapeHtml(s.role) + '</div>' : ''}</div>`;
       attachDrag(chip, s);
       chip.addEventListener('click', (e)=>{
         if (chip.classList.contains('dragging')) return;
